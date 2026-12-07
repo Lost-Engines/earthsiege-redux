@@ -1159,12 +1159,11 @@ original states. The DOS live pacer calculates a ratio from elapsed ticks,
 with a minimum of 64 and a maximum of 450. Two ticks take about 16.7 ms but
 produce 25 ms of nominal movement.
 
-The native live scheduler uses the engine's full-strength step of 12 ticks.
-When a display poll crosses that deadline it consumes 12 ticks and carries
-the remainder forward. Once the original elapsed-time calculation reaches its
-upper limit, it consumes the stall in one bounded update. The lift and
-in-flight options retain their own pacing. The host timer runs at nominal
-120 Hz. Each mouse event takes its timestamp from the 60 Hz counter.
+The native mission loop polls the same clock. Once two ticks have elapsed,
+it advances the world once using the entire interval and draws the result.
+Twelve ticks give a movement multiplier of one. A long stall produces one
+update at the upper limit. Each mouse event takes its timestamp from the
+60 Hz counter.
 
 Between world updates the window presents the previous image. Audio continues
 during mission dialogs and losing focus releases held controls. Demos take

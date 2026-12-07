@@ -582,7 +582,7 @@ void mission_view::advance_time(unsigned milliseconds) {
   audio.advance(ticks);
 }
 bool mission_view::step(bool const control, bool const zoom, mission_dialog_handlers const &dialogs) {
-  auto const ratio{pacing.take_world()};
+  auto const ratio{pacing.take()};
   if(!ratio) return false;
   if(paused) {
     pointer_events.clear();

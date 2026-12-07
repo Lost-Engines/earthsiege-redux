@@ -17,13 +17,11 @@ struct frame_clock_state {
 /// Original 0x63e3c interrupt and 0x63f40 live pacing, with no host busy-wait.
 class frame_clock {
   frame_clock_state state_;
-  frame_ratio consume(int16_t ticks);
 public:
   explicit frame_clock(frame_clock_state initial = {}) : state_{initial} {}
   void advance(unsigned ticks);
   bool ready() const;
   std::optional<frame_ratio> take();
-  std::optional<frame_ratio> take_world();
   frame_clock_state const &state() const {
     return state_;
   }

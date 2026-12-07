@@ -40,11 +40,24 @@ int main(int argc, char **argv) try {
   game_shell shell{resources, temp.path, 17};
   mission_view scene{resources, 1};
   scene.configure_input(shell.settings(), shell.device_calibrations());
-  scene.advance_time(99);
-  require(!scene.step(false, false), "live world waits for its nominal period");
+  scene.advance_time(16);
+  require(!scene.step(false, false), "live world waits after one DOS timer tick");
   scene.advance_time(1);
-  require(scene.step(false, false), "live mission started");
+  require(scene.step(false, false), "live world advances on the second DOS timer tick");
   scene.draw();
+
+  unsigned previous_ms{17};
+  for(unsigned hz : {60u, 30u}) {
+    auto const start_ms{previous_ms};
+    for(unsigned frame{1}; frame <= hz; ++frame) {
+      auto const now_ms{start_ms + (frame * 1000 + hz - 1) / hz};
+      scene.advance_time(now_ms - previous_ms);
+      previous_ms = now_ms;
+      require(scene.step(false, false), "each live frame advances at both polling rates");
+      scene.draw();
+      require(!scene.step(false, false), "presenting again cannot advance the world without elapsed time");
+    }
+  }
   scene.begin_options();
   auto options{shell.flight_options()};
   mission_preferences_artwork artwork{resources};

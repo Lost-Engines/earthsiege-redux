@@ -59,17 +59,13 @@ with the game window closed.
 
 ## How fast should a demo play?
 
-A normal world step in both DOS executables is 12 timer ticks, about 100 ms.
-In live play DBSIM measures the time since the previous step and scales the
-movement by that interval. A fast machine can run more than ten updates per
-second. At the minimum wait of two ticks it advances the world by three
-ticks' worth of movement. Tying that loop to a modern display can make the
-HERC walk up to 50% too fast.
-
-The native game schedules a full world step every 100 ms. It carries spare
-timer ticks into the next step when a display refresh arrives late. A long
-stall, such as a cockpit pan, gets one update at the original upper limit.
-Input, window presentation and the audio mixer run on their own schedules.
+In live play, DOS and the native game can draw a new world frame as soon as
+two ticks of the 120 Hz timer have elapsed. Twelve ticks (100 ms) give a
+movement multiplier of one. Each update uses the time since the last one,
+so a slower frame usually moves the HERC farther. The original lower limit
+gives a two-tick frame three ticks' worth of movement. A HERC moving at
+steady speed can therefore cover up to 50% more ground per second at the
+fastest cadence. A long stall produces one update at the upper limit.
 
 For demos, the recording supplies the pace. Just before a world update the
 writer saves the integer part of `elapsed_ticks * 256 / 12`, clipped to
